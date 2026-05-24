@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jay Prakash — Android Developer</title>
+  <meta name="description" content="Jay Prakash — Android Developer specializing in Kotlin, Jetpack Compose, Firebase, MVVM, and modern Android architecture." />
+  <meta name="keywords" content="Android Developer, Kotlin, Jetpack Compose, Firebase, MVVM, Jay Prakash" />
+  <meta property="og:title" content="Jay Prakash — Android Developer" />
+  <meta property="og:description" content="Crafting premium Android experiences with Kotlin & Jetpack Compose." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    /* ─── RESET & TOKENS ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #060810;
+      --bg2:       #0b0f1a;
+      --bg3:       #0f1524;
+      --surface:   rgba(255,255,255,.04);
+      --border:    rgba(255,255,255,.08);
+      --green:     #00e5a0;
+      --cyan:      #00c8ff;
+      --purple:    #9d6fff;
+      --orange:    #ff7b4f;
+      --text:      #e8eaf2;
+      --muted:     #6b7280;
+      --font-head: 'Syne', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+      --font-body: 'DM Sans', sans-serif;
+      --r:         16px;
+      --r-lg:      24px;
+      --transition: .35s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ─── CUSTOM CURSOR ──────────────────────────────────────── */
+    #cursor-dot, #cursor-ring {
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: opacity .3s;
+    }
+    #cursor-dot {
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--green), 0 0 20px var(--green);
+    }
+    #cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(0,229,160,.5);
+      border-radius: 50%;
+      transition: width .3s, height .3s, border-color .3s, transform .08s;
+    }
+    body:hover #cursor-dot, body:hover #cursor-ring { opacity: 1; }
+
+    /* ─── SCROLLBAR ──────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 2px; }
+
+    /* ─── SCROLL PROGRESS ────────────────────────────────────── */
+    #progress-bar {
+      position: fixed; top: 0; left: 0; height: 2px;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      z-index: 1000; transition: width .1s linear;
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* ─── LOADING SCREEN ─────────────────────────────────────── */
+    #loader {
+      position: fixed; inset: 0; z-index: 9000;
+      background: var(--bg);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 24px;
+      transition: opacity .6s ease, visibility .6s ease;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; }
+    .loader-logo {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      color: var(--green);
+      text-shadow: 0 0 20px var(--green);
+      animation: pulse 1s ease-in-out infinite;
+    }
+    .loader-bar-wrap {
+      width: 200px; height: 2px;
+      background: var(--border);
+      border-radius: 1px; overflow: hidden;
+    }
+    .loader-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      border-radius: 1px;
+      animation: loadbar 1.4s ease forwards;
+      box-shadow: 0 0 8px var(--green);
+    }
+    @keyframes loadbar { from { width: 0; } to { width: 100%; } }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+    .loader-text {
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      color: var(--muted);
+      letter-spacing: .15em;
+    }
+
+    /* ─── CANVAS PARTICLES ───────────────────────────────────── */
+    #particles-canvas {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ─── NAV ─────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      padding: 18px 5%;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(6,8,16,.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: var(--transition);
+    }
+    .nav-logo {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--green);
+      text-decoration: none;
+      text-shadow: 0 0 12px var(--green);
+    }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: .78rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: .08em;
+      transition: color .2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: var(--green);
+      transition: width .3s ease;
+    }
+    .nav-links a:hover { color: var(--green); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      padding: 8px 18px;
+      border: 1px solid var(--green);
+      color: var(--green);
+      background: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .2s, box-shadow .2s;
+    }
+    .nav-cta:hover {
+      background: rgba(0,229,160,.1);
+      box-shadow: 0 0 16px rgba(0,229,160,.3);
+    }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; }
+    .hamburger span {
+      display: block; width: 24px; height: 2px;
+      background: var(--text); margin: 5px 0;
+      transition: var(--transition);
+    }
+
+    /* ─── SECTION WRAPPER ────────────────────────────────────── */
+    section { position: relative; z-index: 1; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 5%; }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      color: var(--green);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .section-title span { color: var(--green); }
+    .section-sub {
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 56px;
+    }
+
+    /* ─── REVEAL ANIMATIONS ──────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left  { opacity: 0; transform: translateX(-40px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal-right { opacity: 0; transform: translateX( 40px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal-left.visible, .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+    /* ─── GLASS CARD ─────────────────────────────────────────── */
+    .glass {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .glass:hover {
+      border-color: rgba(0,229,160,.25);
+      box-shadow: 0 0 30px rgba(0,229,160,.06);
+    }
+
+    /* ─── BUTTONS ────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono);
+      font-size: .8rem;
+      letter-spacing: .06em;
+      padding: 13px 26px;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,.05);
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .btn:hover::after { opacity: 1; }
+    .btn-primary {
+      background: var(--green);
+      color: #060810;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(0,229,160,.35);
+    }
+    .btn-primary:hover { box-shadow: 0 0 32px rgba(0,229,160,.6); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--green); color: var(--green); transform: translateY(-2px); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 10px 18px;
+    }
+    .btn-ghost:hover { color: var(--green); border-color: rgba(0,229,160,.3); }
+
+    /* ─── BADGE ──────────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: .7rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: rgba(255,255,255,.03);
+      letter-spacing: .05em;
+    }
+    .badge-green { border-color: rgba(0,229,160,.4); color: var(--green); background: rgba(0,229,160,.05); }
+    .badge-cyan  { border-color: rgba(0,200,255,.4); color: var(--cyan);  background: rgba(0,200,255,.05); }
+    .badge-purple{ border-color: rgba(157,111,255,.4); color: var(--purple); background: rgba(157,111,255,.05); }
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* HERO                                                       */
+    /* ══════════════════════════════════════════════════════════ */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 120px 5% 80px;
+    }
+    .hero-inner {
+      max-width: 1140px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 64px; align-items: center; width: 100%;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: .78rem;
+      color: var(--green);
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block; width: 32px; height: 1px;
+      background: var(--green);
+    }
+    .hero-name {
+      font-family: var(--font-head);
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -.02em;
+      margin-bottom: 16px;
+    }
+    .hero-name .glow {
+      color: var(--green);
+      text-shadow: 0 0 40px rgba(0,229,160,.5);
+    }
+    .hero-role {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--cyan);
+      margin-bottom: 24px;
+      height: 1.5em; overflow: hidden;
+    }
+    #typed-text { border-right: 2px solid var(--cyan); padding-right: 3px; }
+    .hero-bio {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 480px;
+      margin-bottom: 40px;
+      line-height: 1.8;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; }
+    .hero-socials {
+      display: flex; gap: 16px;
+      margin-top: 48px;
+    }
+    .social-link {
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--muted);
+      text-decoration: none;
+      transition: var(--transition);
+      font-size: .9rem;
+    }
+    .social-link:hover { border-color: var(--green); color: var(--green); box-shadow: 0 0 12px rgba(0,229,160,.3); }
+
+    /* Phone mockup */
+    .hero-visual { display: flex; align-items: center; justify-content: center; }
+    .phone-outer {
+      position: relative;
+      width: 260px; height: 520px;
+      background: linear-gradient(145deg, #1a1f35, #0d1120);
+      border-radius: 44px;
+      border: 2px solid rgba(255,255,255,.1);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.05),
+        0 30px 80px rgba(0,0,0,.6),
+        0 0 60px rgba(0,229,160,.08);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      animation: floatPhone 6s ease-in-out infinite;
+    }
+    @keyframes floatPhone {
+      0%,100% { transform: translateY(0) rotate(-2deg); }
+      50%      { transform: translateY(-18px) rotate(-1deg); }
+    }
+    .phone-notch {
+      position: absolute; top: 16px; left: 50%;
+      transform: translateX(-50%);
+      width: 90px; height: 26px;
+      background: #060810;
+      border-radius: 20px;
+      z-index: 2;
+    }
+    .phone-screen {
+      width: 228px; height: 492px;
+      border-radius: 38px;
+      background: linear-gradient(160deg, #0f1a2e, #0a1220);
+      overflow: hidden;
+      position: relative;
+    }
+    .phone-app-ui {
+      padding: 52px 14px 14px;
+      height: 100%;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .app-status {
+      display: flex; justify-content: space-between;
+      font-size: .55rem; font-family: var(--font-mono);
+      color: var(--muted); padding: 0 4px;
+    }
+    .app-header {
+      background: rgba(0,229,160,.08);
+      border: 1px solid rgba(0,229,160,.15);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: .6rem; font-family: var(--font-mono);
+      color: var(--green);
+    }
+    .app-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .app-card-title { font-size: .5rem; font-family: var(--font-mono); color: var(--cyan); margin-bottom: 3px; }
+    .app-card-val { font-size: .8rem; font-family: var(--font-head); font-weight: 800; color: var(--text); }
+    .app-cards-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .app-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .app-bar-fill { height: 100%; border-radius: 2px; }
+    .app-list { display: flex; flex-direction: column; gap: 5px; }
+    .app-list-item {
+      display: flex; align-items: center; gap: 6px;
+      font-size: .5rem; font-family: var(--font-mono); color: var(--muted);
+      padding: 5px 8px;
+      background: rgba(255,255,255,.02);
+      border-radius: 6px; border: 1px solid rgba(255,255,255,.05);
+    }
+    .app-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+    .phone-glow {
+      position: absolute;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,229,160,.15), transparent 70%);
+      bottom: -50px; right: -50px;
+      pointer-events: none;
+    }
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* ABOUT                                                      */
+    /* ══════════════════════════════════════════════════════════ */
+    #about { padding: 120px 5%; }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 64px; align-items: center;
+    }
+    .about-text p { color: var(--muted); margin-bottom: 18px; line-height: 1.85; }
+    .about-text strong { color: var(--text); }
+    .about-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+    .about-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .stat-card {
+      padding: 28px 24px;
+      border-radius: var(--r);
+      text-align: center;
+      transition: var(--transition);
+    }
+    .stat-card:hover { transform: translateY(-4px); }
+    .stat-num {
+      font-family: var(--font-head);
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-label { font-size: .82rem; color: var(--muted); font-family: var(--font-mono); letter-spacing: .05em; }
+    .stat-card:nth-child(1) .stat-num { color: var(--green); text-shadow: 0 0 20px rgba(0,229,160,.4); }
+    .stat-card:nth-child(2) .stat-num { color: var(--cyan);  text-shadow: 0 0 20px rgba(0,200,255,.4); }
+    .stat-card:nth-child(3) .stat-num { color: var(--purple); text-shadow: 0 0 20px rgba(157,111,255,.4); }
+    .stat-card:nth-child(4) .stat-num { color: var(--orange); text-shadow: 0 0 20px rgba(255,123,79,.4); }
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* SKILLS                                                     */
+    /* ══════════════════════════════════════════════════════════ */
+    #skills { padding: 120px 5%; }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .skill-card {
+      padding: 24px 20px;
+      border-radius: var(--r);
+      transition: var(--transition);
+      cursor: default;
+    }
+    .skill-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0,229,160,.3);
+      box-shadow: 0 12px 40px rgba(0,0,0,.3), 0 0 20px rgba(0,229,160,.06);
+    }
+    .skill-icon {
+      font-size: 1.8rem;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .skill-name {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .skill-bar-bg {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px; overflow: hidden;
+    }
+    .skill-bar-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      width: 0;
+      transition: width 1.2s cubic-bezier(.4,0,.2,1);
+      box-shadow: 0 0 6px var(--green);
+    }
+    .skill-level {
+      font-family: var(--font-mono);
+      font-size: .68rem;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: right;
+    }
+    .skills-categories { display: flex; flex-direction: column; gap: 48px; }
+    .skills-cat-title {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      color: var(--green);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* EXPERIENCE                                                 */
+    /* ══════════════════════════════════════════════════════════ */
+    #experience { padding: 120px 5%; }
+    .timeline { position: relative; max-width: 760px; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 18px; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--green), transparent);
+    }
+    .timeline-item {
+      display: flex; gap: 40px;
+      margin-bottom: 56px;
+      padding-left: 56px;
+      position: relative;
+    }
+    .timeline-dot {
+      position: absolute; left: 10px; top: 6px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--green);
+      box-shadow: 0 0 12px rgba(0,229,160,.5);
+      flex-shrink: 0;
+    }
+    .timeline-dot::after {
+      content: '';
+      position: absolute; inset: 3px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .timeline-card { flex: 1; padding: 28px; border-radius: var(--r); }
+    .timeline-date {
+      font-family: var(--font-mono);
+      font-size: .72rem; color: var(--green);
+      letter-spacing: .1em; margin-bottom: 8px;
+    }
+    .timeline-role {
+      font-family: var(--font-head);
+      font-size: 1.2rem; font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .timeline-company {
+      font-size: .88rem; color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .timeline-desc { color: var(--muted); font-size: .92rem; }
+    .timeline-desc li { margin-bottom: 6px; margin-left: 16px; }
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* PROJECTS                                                   */
+    /* ══════════════════════════════════════════════════════════ */
+    #projects { padding: 120px 5%; }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+    .project-card {
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      transition: var(--transition);
+      position: relative;
+    }
+    .project-card:hover { transform: translateY(-8px); }
+    .project-card:hover .project-overlay { opacity: 1; }
+    .project-mockup {
+      height: 220px;
+      background: linear-gradient(135deg, var(--bg3), #111828);
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .project-mockup-phone {
+      width: 90px; height: 180px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,.12);
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(160deg, #0c1628, #0a1020);
+      box-shadow: 0 8px 32px rgba(0,0,0,.6), 0 0 20px rgba(0,229,160,.08);
+    }
+    .project-mockup-phone2 {
+      width: 80px; height: 160px;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,.08);
+      overflow: hidden;
+      background: linear-gradient(160deg, #0f1a2e, #0a1220);
+      position: absolute;
+      box-shadow: 0 8px 24px rgba(0,0,0,.5);
+    }
+    .mockup-screen { width: 100%; height: 100%; }
+    .project-overlay {
+      position: absolute; inset: 0;
+      background: rgba(6,8,16,.85);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 12px; opacity: 0;
+      transition: opacity .3s ease;
+    }
+    .project-body { padding: 24px; }
+    .project-title {
+      font-family: var(--font-head);
+      font-size: 1.15rem;
+      font-weight: 700; margin-bottom: 10px;
+    }
+    .project-desc { color: var(--muted); font-size: .88rem; margin-bottom: 16px; }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* inline SVG phone screens */
+    .p1-screen { background: linear-gradient(160deg,#0a1828,#051018); }
+    .p2-screen { background: linear-gradient(160deg,#1a0a28,#100518); }
+    .p3-screen { background: linear-gradient(160deg,#0a1a14,#051810); }
+    .p4-screen { background: linear-gradient(160deg,#1a1008,#180a05); }
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* CERTIFICATIONS                                             */
+    /* ══════════════════════════════════════════════════════════ */
+    #certifications { padding: 120px 5%; }
+    .certs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .cert-card {
+      padding: 28px 24px;
+      border-radius: var(--r);
+      transition: var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .cert-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      opacity: 0; transition: opacity .3s;
+    }
+    .cert-card:hover { transform: translateY(-4px); }
+    .cert-card:hover::before { opacity: 1; }
+    .cert-icon { font-size: 2rem; margin-bottom: 14px; }
+    .cert-title { font-family: var(--font-head); font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .cert-org { font-size: .82rem; color: var(--green); font-family: var(--font-mono); margin-bottom: 10px; }
+    .cert-desc { font-size: .82rem; color: var(--muted); }
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* CONTACT                                                    */
+    /* ══════════════════════════════════════════════════════════ */
+    #contact { padding: 120px 5%; }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1.2fr;
+      gap: 56px; align-items: start;
+    }
+    .contact-info-title {
+      font-family: var(--font-head);
+      font-size: 1.8rem; font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .contact-info-title span { color: var(--green); }
+    .contact-info p { color: var(--muted); margin-bottom: 32px; line-height: 1.8; }
+    .contact-items { display: flex; flex-direction: column; gap: 14px; }
+    .contact-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text);
+      transition: var(--transition);
+    }
+    .contact-item:hover { background: var(--surface); color: var(--green); border-color: rgba(0,229,160,.2); }
+    .contact-item i { width: 20px; text-align: center; color: var(--green); font-size: .9rem; }
+    .contact-item span { font-size: .9rem; }
+
+    /* Form */
+    .contact-form { display: flex; flex-direction: column; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label {
+      font-family: var(--font-mono);
+      font-size: .72rem; color: var(--muted);
+      letter-spacing: .1em;
+    }
+    .form-input, .form-textarea {
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      resize: none;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(0,229,160,.1);
+    }
+    .form-textarea { height: 130px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-submit {
+      font-family: var(--font-mono);
+      font-size: .82rem; font-weight: 700;
+      padding: 14px 28px;
+      background: var(--green);
+      color: #060810;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      transition: var(--transition);
+      box-shadow: 0 0 20px rgba(0,229,160,.3);
+      width: fit-content;
+    }
+    .form-submit:hover { box-shadow: 0 0 32px rgba(0,229,160,.6); transform: translateY(-2px); }
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* FOOTER                                                     */
+    /* ══════════════════════════════════════════════════════════ */
+    footer {
+      padding: 40px 5%;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+      position: relative; z-index: 1;
+    }
+    .footer-copy {
+      font-family: var(--font-mono);
+      font-size: .72rem; color: var(--muted);
+    }
+    .footer-copy span { color: var(--green); }
+    .footer-socials { display: flex; gap: 14px; }
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* BACK TO TOP                                                */
+    /* ══════════════════════════════════════════════════════════ */
+    #back-top {
+      position: fixed; bottom: 32px; right: 32px; z-index: 400;
+      width: 44px; height: 44px;
+      background: var(--green);
+      color: var(--bg);
+      border: none; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity .3s, transform .3s, box-shadow .3s;
+      box-shadow: 0 0 16px rgba(0,229,160,.4);
+    }
+    #back-top.visible { opacity: 1; transform: translateY(0); }
+    #back-top:hover { box-shadow: 0 0 28px rgba(0,229,160,.7); }
+
+    /* ─── GLOW ORBS ──────────────────────────────────────────── */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ─── FLOATING TECH ICONS ────────────────────────────────── */
+    .float-icon {
+      position: absolute;
+      font-size: 1.2rem;
+      opacity: .06;
+      animation: floatIcon var(--dur,8s) ease-in-out infinite;
+      animation-delay: var(--delay,0s);
+      pointer-events: none;
+    }
+    @keyframes floatIcon {
+      0%,100% { transform: translate(0,0) rotate(0deg); }
+      33%      { transform: translate(15px,-20px) rotate(5deg); }
+      66%      { transform: translate(-10px,10px) rotate(-3deg); }
+    }
+
+    /* ─── ANIMATED GRADIENT BORDER ───────────────────────────── */
+    .grad-border {
+      position: relative;
+      border-radius: var(--r-lg);
+      background: var(--surface);
+    }
+    .grad-border::before {
+      content: '';
+      position: absolute; inset: -1px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, var(--green), var(--cyan), var(--purple), var(--green));
+      background-size: 300% 300%;
+      animation: gradShift 6s linear infinite;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .grad-border:hover::before { opacity: 1; }
+    @keyframes gradShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ─── MOBILE ─────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+      .hero-visual { order: -1; }
+      .phone-outer { width: 200px; height: 400px; }
+      .about-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .nav-links { display: none; flex-direction: column; position: fixed; inset: 0; top: 70px; background: rgba(6,8,16,.98); padding: 40px 5%; gap: 24px; }
+      .nav-links.open { display: flex; }
+      .nav-links a { font-size: 1.1rem; }
+      .hamburger { display: block; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .about-stats { grid-template-columns: 1fr 1fr; }
+      footer { flex-direction: column; text-align: center; }
+      body { cursor: auto; }
+      #cursor-dot, #cursor-ring { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- Progress bar -->
+<div id="progress-bar"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-logo">&lt;JP /&gt;</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-text">INITIALIZING...</div>
+</div>
+
+<!-- Canvas -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- ─── NAV ─── -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">&lt;JP /&gt;</a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#" class="nav-cta" id="resume-btn">Resume ↗</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- HERO                                                   -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="hero">
+  <!-- Orbs -->
+  <div class="orb" style="width:500px;height:500px;background:rgba(0,229,160,.06);top:-100px;left:-150px;"></div>
+  <div class="orb" style="width:400px;height:400px;background:rgba(0,200,255,.05);bottom:0;right:-100px;"></div>
+
+  <div class="hero-inner container">
+    <div class="hero-content">
+      <div class="hero-eyebrow reveal">Hey there, I'm</div>
+      <h1 class="hero-name reveal" style="transition-delay:.1s">
+        Jay <span class="glow">Prakash</span>
+      </h1>
+      <div class="hero-role reveal" style="transition-delay:.2s">
+        <span id="typed-text"></span>
+      </div>
+      <p class="hero-bio reveal" style="transition-delay:.3s">
+        Passionate Android Developer crafting premium mobile experiences with
+        <strong>Kotlin</strong>, <strong>Jetpack Compose</strong>, and modern MVVM architecture.
+        Currently pursuing MCA at Pt. Ravishankar Shukla University.
+      </p>
+      <div class="hero-cta reveal" style="transition-delay:.4s">
+        <a href="#projects" class="btn btn-primary"><i class="fa-solid fa-rocket"></i> View Projects</a>
+        <a href="#contact"  class="btn btn-outline"><i class="fa-regular fa-envelope"></i> Contact Me</a>
+        <a href="#"         class="btn btn-ghost"   id="dl-resume"><i class="fa-solid fa-download"></i> Resume</a>
+      </div>
+      <div class="hero-socials reveal" style="transition-delay:.5s">
+        <a href="https://github.com" target="_blank" class="social-link" title="GitHub"><i class="fa-brands fa-github"></i></a>
+        <a href="https://linkedin.com" target="_blank" class="social-link" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="https://twitter.com" target="_blank" class="social-link" title="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="mailto:Jayprakashdewangan555@gmail.com" class="social-link" title="Email"><i class="fa-regular fa-envelope"></i></a>
+      </div>
+    </div>
+
+    <!-- Phone mockup -->
+    <div class="hero-visual reveal" style="transition-delay:.3s">
+      <div class="phone-outer">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-app-ui">
+            <div class="app-status">
+              <span>9:41 AM</span>
+              <span>●●● WiFi</span>
+            </div>
+            <div class="app-header">
+              <div style="font-size:.45rem;color:var(--muted);margin-bottom:2px;">WEATHER NOW</div>
+              <div style="font-size:.9rem;font-weight:700;">☀ 32°C — Raipur</div>
+            </div>
+            <div class="app-cards-row">
+              <div class="app-card">
+                <div class="app-card-title">HUMIDITY</div>
+                <div class="app-card-val">68%</div>
+              </div>
+              <div class="app-card">
+                <div class="app-card-title">WIND</div>
+                <div class="app-card-val">14 km/h</div>
+              </div>
+            </div>
+            <div class="app-card">
+              <div class="app-card-title" style="margin-bottom:6px;">TODAY'S FORECAST</div>
+              <div class="app-bar"><div class="app-bar-fill" style="width:70%;background:linear-gradient(90deg,var(--cyan),var(--green));"></div></div>
+            </div>
+            <div class="app-list">
+              <div class="app-list-item"><div class="app-dot" style="background:var(--green);"></div>Mon — ☀ 34°C</div>
+              <div class="app-list-item"><div class="app-dot" style="background:var(--cyan);"></div>Tue — ⛅ 28°C</div>
+              <div class="app-list-item"><div class="app-dot" style="background:var(--purple);"></div>Wed — 🌧 24°C</div>
+            </div>
+            <div class="app-card" style="background:rgba(0,229,160,.05);border-color:rgba(0,229,160,.15);">
+              <div class="app-card-title" style="color:var(--green);">BUILT WITH COMPOSE</div>
+              <div style="font-size:.45rem;color:var(--muted);">Retrofit · OkHttp · Coil</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-glow"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- ABOUT                                                  -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="about">
+  <div class="container">
+    <div class="section-label reveal">01 — About</div>
+    <div class="about-grid">
+      <div class="about-text reveal-left">
+        <h2 class="section-title">Who I <span>Am</span></h2>
+        <p>
+          I'm <strong>Jay Prakash</strong>, an Android Developer from Raipur, India,
+          with hands-on experience in <strong>Kotlin</strong>, <strong>Jetpack Compose</strong>,
+          and <strong>Java</strong>. I build polished, production-grade Android apps with clean
+          architectures and fluid user experiences.
+        </p>
+        <p>
+          Experienced with <strong>MVVM + Clean Architecture</strong>, REST APIs via Retrofit,
+          realtime systems with Sockets &amp; FCM, Firebase, and databases like Room and SQLite.
+          Currently pursuing my <strong>MCA</strong> at Pt. Ravishankar Shukla University,
+          while actively building real-world projects.
+        </p>
+        <p>
+          Alongside Android, I have freelance experience with <strong>React Native</strong>
+          and <strong>Node.js</strong>, and I'm deepening my backend skills with Express, FastAPI,
+          and PostgreSQL/MongoDB. Always learning, always building.
+        </p>
+        <div class="about-tags">
+          <span class="badge badge-green">Kotlin</span>
+          <span class="badge badge-green">Jetpack Compose</span>
+          <span class="badge badge-cyan">MVVM</span>
+          <span class="badge badge-cyan">Firebase</span>
+          <span class="badge badge-purple">Retrofit</span>
+          <span class="badge badge-purple">Coroutines</span>
+          <span class="badge">Room DB</span>
+          <span class="badge">Koin / Hilt</span>
+          <span class="badge">ExoPlayer</span>
+          <span class="badge">Socket.io</span>
+        </div>
+      </div>
+
+      <div class="about-stats reveal-right">
+        <div class="stat-card glass">
+          <div class="stat-num" data-target="4">0</div>
+          <div class="stat-label">Projects Built</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-num" data-target="3">0</div>
+          <div class="stat-label">Years Coding</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-num" data-target="10">0</div>
+          <div class="stat-label">Tech Stacks</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-num" data-target="2">0</div>
+          <div class="stat-label">Freelance Clients</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SKILLS                                                 -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="skills">
+  <div class="orb" style="width:600px;height:600px;background:rgba(157,111,255,.04);top:0;right:-200px;"></div>
+  <div class="container">
+    <div class="section-label reveal">02 — Skills</div>
+    <h2 class="section-title reveal">Tech <span>Stack</span></h2>
+    <p class="section-sub reveal">The tools and technologies I use to build exceptional Android experiences.</p>
+
+    <div class="skills-categories">
+      <!-- Android Core -->
+      <div class="reveal">
+        <div class="skills-cat-title">Android Core</div>
+        <div class="skills-grid">
+          <div class="skill-card glass grad-border"><span class="skill-icon">🎯</span><div class="skill-name">Kotlin</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="95"></div></div><div class="skill-level">Expert</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">☕</span><div class="skill-name">Java</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="80"></div></div><div class="skill-level">Proficient</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">🖌️</span><div class="skill-name">Jetpack Compose</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="90"></div></div><div class="skill-level">Expert</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">📐</span><div class="skill-name">XML Layouts</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="85"></div></div><div class="skill-level">Advanced</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">🏗️</span><div class="skill-name">MVVM / Clean</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="88"></div></div><div class="skill-level">Advanced</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">⚡</span><div class="skill-name">Coroutines & Flow</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="85"></div></div><div class="skill-level">Advanced</div></div>
+        </div>
+      </div>
+      <!-- Libraries & Tools -->
+      <div class="reveal">
+        <div class="skills-cat-title">Libraries & Tools</div>
+        <div class="skills-grid">
+          <div class="skill-card glass grad-border"><span class="skill-icon">🔥</span><div class="skill-name">Firebase</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="82"></div></div><div class="skill-level">Advanced</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">🌐</span><div class="skill-name">Retrofit / OkHttp</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="88"></div></div><div class="skill-level">Advanced</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">💉</span><div class="skill-name">Koin / Hilt</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="78"></div></div><div class="skill-level">Proficient</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">🗄️</span><div class="skill-name">Room Database</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="80"></div></div><div class="skill-level">Proficient</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">🎵</span><div class="skill-name">ExoPlayer</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="75"></div></div><div class="skill-level">Proficient</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">🔧</span><div class="skill-name">Git & GitHub</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="85"></div></div><div class="skill-level">Advanced</div></div>
+        </div>
+      </div>
+      <!-- Backend & Cross-platform -->
+      <div class="reveal">
+        <div class="skills-cat-title">Backend & Cross-platform</div>
+        <div class="skills-grid">
+          <div class="skill-card glass grad-border"><span class="skill-icon">⚛️</span><div class="skill-name">React Native</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="72"></div></div><div class="skill-level">Proficient</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">🟢</span><div class="skill-name">Node.js / Express</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="68"></div></div><div class="skill-level">Learning</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">🐍</span><div class="skill-name">FastAPI / Flask</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="65"></div></div><div class="skill-level">Learning</div></div>
+          <div class="skill-card glass grad-border"><span class="skill-icon">🍃</span><div class="skill-name">MongoDB / PostgreSQL</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="70"></div></div><div class="skill-level">Proficient</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- EXPERIENCE                                             -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="experience">
+  <div class="container">
+    <div class="section-label reveal">03 — Experience</div>
+    <h2 class="section-title reveal">My <span>Journey</span></h2>
+    <p class="section-sub reveal">Education, freelance work, and the path that shaped my craft.</p>
+
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card glass">
+          <div class="timeline-date">2024 – Present</div>
+          <div class="timeline-role">Master of Computer Applications (MCA)</div>
+          <div class="timeline-company">Pt. Ravishankar Shukla University, Raipur, Chhattisgarh</div>
+          <p class="timeline-desc">Advanced study of software engineering, algorithms, databases, and distributed systems. Actively building production Android apps and backend services alongside coursework.</p>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card glass">
+          <div class="timeline-date">2024</div>
+          <div class="timeline-role">Freelance Android & React Native Developer</div>
+          <div class="timeline-company">Independent</div>
+          <ul class="timeline-desc">
+            <li>Built a scalable freelancing marketplace app where users find nearby workers (electricians, plumbers, etc.) using React Native + Node.js + MongoDB.</li>
+            <li>Implemented geolocation-based search, user auth, booking flow, and payments via RazorPay.</li>
+            <li>Deployed backend on cloud infrastructure, designed REST API with Express.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card glass">
+          <div class="timeline-date">2021 – 2024</div>
+          <div class="timeline-role">Bachelor of Computer Applications (BCA)</div>
+          <div class="timeline-company">G.N.S.C., Raipur, Chhattisgarh</div>
+          <p class="timeline-desc">Foundation in computer science — OOP, DBMS, Operating Systems, Data Structures, and Algorithms. Started Android development in second year, building multiple personal projects by graduation.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PROJECTS                                               -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="projects">
+  <div class="orb" style="width:600px;height:600px;background:rgba(0,229,160,.05);bottom:-100px;left:-200px;"></div>
+  <div class="container">
+    <div class="section-label reveal">04 — Projects</div>
+    <h2 class="section-title reveal">Featured <span>Work</span></h2>
+    <p class="section-sub reveal">Real apps built with production-grade architecture and modern Android tooling.</p>
+
+    <div class="projects-grid">
+
+      <!-- Weather App -->
+      <div class="project-card glass reveal">
+        <div class="project-mockup">
+          <svg width="90" height="180" viewBox="0 0 90 180" style="border-radius:14px;overflow:hidden;">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0a1828"/><stop offset="100%" stop-color="#051018"/>
+              </linearGradient>
+            </defs>
+            <rect width="90" height="180" fill="url(#g1)"/>
+            <text x="45" y="40" text-anchor="middle" font-size="22" fill="#fff">☀️</text>
+            <text x="45" y="62" text-anchor="middle" font-size="11" fill="#00e5a0" font-weight="bold">32°C</text>
+            <text x="45" y="76" text-anchor="middle" font-size="6" fill="#6b7280">Raipur, India</text>
+            <rect x="10" y="88" width="70" height="18" rx="4" fill="rgba(0,229,160,.08)" stroke="rgba(0,229,160,.2)" stroke-width=".5"/>
+            <text x="45" y="100" text-anchor="middle" font-size="6" fill="#00e5a0">Mostly Sunny</text>
+            <rect x="10" y="112" width="32" height="22" rx="4" fill="rgba(255,255,255,.04)"/>
+            <text x="26" y="122" text-anchor="middle" font-size="5" fill="#6b7280">HUMIDITY</text>
+            <text x="26" y="131" text-anchor="middle" font-size="7" fill="#fff" font-weight="bold">68%</text>
+            <rect x="48" y="112" width="32" height="22" rx="4" fill="rgba(255,255,255,.04)"/>
+            <text x="64" y="122" text-anchor="middle" font-size="5" fill="#6b7280">WIND</text>
+            <text x="64" y="131" text-anchor="middle" font-size="7" fill="#fff" font-weight="bold">14km/h</text>
+            <text x="10" y="148" font-size="5" fill="#6b7280">MON</text><text x="10" y="158" font-size="6" fill="#fff">34°</text>
+            <text x="30" y="148" font-size="5" fill="#6b7280">TUE</text><text x="30" y="158" font-size="6" fill="#fff">28°</text>
+            <text x="50" y="148" font-size="5" fill="#6b7280">WED</text><text x="50" y="158" font-size="6" fill="#fff">24°</text>
+            <text x="70" y="148" font-size="5" fill="#6b7280">THU</text><text x="70" y="158" font-size="6" fill="#fff">30°</text>
+          </svg>
+          <div class="project-overlay">
+            <a href="#" class="btn btn-primary" style="font-size:.72rem;padding:8px 18px;"><i class="fa-brands fa-github"></i> GitHub (Compose)</a>
+            <a href="#" class="btn btn-outline" style="font-size:.72rem;padding:8px 18px;"><i class="fa-brands fa-github"></i> GitHub (XML)</a>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-title">☁️ Weather App</div>
+          <p class="project-desc">Real-time weather app using OpenWeather API. Features animated forecasts, network-state observation, and Coil image loading — built in both Compose and XML versions.</p>
+          <div class="project-tags">
+            <span class="badge badge-green">Kotlin</span>
+            <span class="badge badge-cyan">Jetpack Compose</span>
+            <span class="badge">Retrofit</span>
+            <span class="badge">OkHttp</span>
+            <span class="badge">Coil</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Media Player -->
+      <div class="project-card glass reveal" style="transition-delay:.1s">
+        <div class="project-mockup">
+          <svg width="90" height="180" viewBox="0 0 90 180" style="border-radius:14px;overflow:hidden;">
+            <defs>
+              <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1a0a28"/><stop offset="100%" stop-color="#100518"/>
+              </linearGradient>
+            </defs>
+            <rect width="90" height="180" fill="url(#g2)"/>
+            <circle cx="45" cy="52" r="26" fill="rgba(157,111,255,.15)" stroke="rgba(157,111,255,.3)" stroke-width="1"/>
+            <circle cx="45" cy="52" r="18" fill="rgba(157,111,255,.1)"/>
+            <text x="45" y="58" text-anchor="middle" font-size="16">🎵</text>
+            <text x="45" y="88" text-anchor="middle" font-size="7" fill="#fff" font-weight="bold">Midnight Dreams</text>
+            <text x="45" y="98" text-anchor="middle" font-size="5.5" fill="#9d6fff">The Neon Collective</text>
+            <rect x="10" y="108" width="70" height="3" rx="1.5" fill="rgba(255,255,255,.1)"/>
+            <rect x="10" y="108" width="42" height="3" rx="1.5" fill="#9d6fff"/>
+            <circle cx="52" cy="109.5" r="3" fill="#fff"/>
+            <text x="10" y="122" font-size="5" fill="#6b7280">1:42</text>
+            <text x="75" y="122" text-anchor="end" font-size="5" fill="#6b7280">3:28</text>
+            <text x="25" y="142" font-size="14" text-anchor="middle" fill="#9d6fff">⏮</text>
+            <text x="45" y="143" font-size="18" text-anchor="middle" fill="#fff">⏸</text>
+            <text x="65" y="142" font-size="14" text-anchor="middle" fill="#9d6fff">⏭</text>
+            <rect x="10" y="155" width="70" height="14" rx="4" fill="rgba(255,255,255,.03)"/>
+            <text x="45" y="165" text-anchor="middle" font-size="5" fill="#6b7280">ExoPlayer · MediaStore · MVVM</text>
+          </svg>
+          <div class="project-overlay">
+            <a href="#" class="btn btn-primary" style="font-size:.72rem;padding:8px 18px;"><i class="fa-brands fa-github"></i> View on GitHub</a>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-title">🎵 Media Player</div>
+          <p class="project-desc">Full-featured media player with ExoPlayer, browsing songs/videos by directory, type-safe navigation, state management across config changes, and MVVM architecture.</p>
+          <div class="project-tags">
+            <span class="badge badge-purple">Jetpack Compose</span>
+            <span class="badge">ExoPlayer</span>
+            <span class="badge">MediaStore</span>
+            <span class="badge badge-green">Coroutines</span>
+            <span class="badge">MVVM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shopping App -->
+      <div class="project-card glass reveal" style="transition-delay:.2s">
+        <div class="project-mockup">
+          <svg width="90" height="180" viewBox="0 0 90 180" style="border-radius:14px;overflow:hidden;">
+            <defs>
+              <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0a1a14"/><stop offset="100%" stop-color="#051810"/>
+              </linearGradient>
+            </defs>
+            <rect width="90" height="180" fill="url(#g3)"/>
+            <rect x="6" y="32" width="78" height="28" rx="6" fill="rgba(0,229,160,.08)" stroke="rgba(0,229,160,.15)" stroke-width=".5"/>
+            <text x="45" y="44" text-anchor="middle" font-size="6.5" fill="#00e5a0" font-weight="bold">🛍 ShopApp</text>
+            <text x="45" y="54" text-anchor="middle" font-size="5" fill="#6b7280">Browse · Cart · Track Orders</text>
+            <rect x="6" y="66" width="37" height="44" rx="5" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width=".5"/>
+            <text x="24.5" y="84" text-anchor="middle" font-size="14">👟</text>
+            <text x="24.5" y="97" text-anchor="middle" font-size="5" fill="#fff">Sneakers</text>
+            <text x="24.5" y="106" text-anchor="middle" font-size="5.5" fill="#00e5a0">₹ 2,499</text>
+            <rect x="47" y="66" width="37" height="44" rx="5" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width=".5"/>
+            <text x="65.5" y="84" text-anchor="middle" font-size="14">🎒</text>
+            <text x="65.5" y="97" text-anchor="middle" font-size="5" fill="#fff">Backpack</text>
+            <text x="65.5" y="106" text-anchor="middle" font-size="5.5" fill="#00e5a0">₹ 1,199</text>
+            <rect x="6" y="116" width="78" height="16" rx="4" fill="rgba(0,229,160,.05)"/>
+            <text x="45" y="127" text-anchor="middle" font-size="5.5" fill="#00e5a0">🛒 Cart (3)   ❤ Wishlist (5)</text>
+            <rect x="6" y="138" width="78" height="30" rx="4" fill="rgba(255,255,255,.03)"/>
+            <text x="45" y="150" text-anchor="middle" font-size="5" fill="#6b7280">Order #1042 — In Transit 🚚</text>
+            <rect x="10" y="154" width="50" height="2" rx="1" fill="rgba(255,255,255,.1)"/>
+            <rect x="10" y="154" width="35" height="2" rx="1" fill="#00e5a0"/>
+          </svg>
+          <div class="project-overlay">
+            <a href="#" class="btn btn-primary" style="font-size:.72rem;padding:8px 18px;"><i class="fa-brands fa-github"></i> User App</a>
+            <a href="#" class="btn btn-outline" style="font-size:.72rem;padding:8px 18px;"><i class="fa-brands fa-github"></i> Admin App</a>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-title">🛍️ Shopping App (User + Admin)</div>
+          <p class="project-desc">Full e-commerce platform split into User and Admin apps. Features wishlist, cart, order tracking, profile management, product CRUD, banner management, and animated UI.</p>
+          <div class="project-tags">
+            <span class="badge badge-green">Kotlin</span>
+            <span class="badge badge-cyan">Compose</span>
+            <span class="badge badge-purple">Firebase</span>
+            <span class="badge">RazorPay</span>
+            <span class="badge">MVVM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jumba Chat App -->
+      <div class="project-card glass reveal" style="transition-delay:.3s">
+        <div class="project-mockup">
+          <svg width="90" height="180" viewBox="0 0 90 180" style="border-radius:14px;overflow:hidden;">
+            <defs>
+              <linearGradient id="g4" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1a1008"/><stop offset="100%" stop-color="#180a05"/>
+              </linearGradient>
+            </defs>
+            <rect width="90" height="180" fill="url(#g4)"/>
+            <text x="45" y="28" text-anchor="middle" font-size="8" fill="#ff7b4f" font-weight="bold">💬 Jumba</text>
+            <rect x="6" y="34" width="78" height="20" rx="5" fill="rgba(255,255,255,.04)"/>
+            <circle cx="15" cy="44" r="6" fill="rgba(0,229,160,.3)"/>
+            <text x="15" y="47" text-anchor="middle" font-size="6" fill="#fff">A</text>
+            <text x="24" y="42" font-size="5.5" fill="#fff">Alice</text>
+            <text x="24" y="50" font-size="4.5" fill="#6b7280">Hey, how are you? 👋</text>
+            <rect x="6" y="58" width="78" height="20" rx="5" fill="rgba(255,123,79,.05)" stroke="rgba(255,123,79,.1)" stroke-width=".5"/>
+            <circle cx="15" cy="68" r="6" fill="rgba(255,123,79,.3)"/>
+            <text x="15" y="71" text-anchor="middle" font-size="6" fill="#fff">J</text>
+            <text x="24" y="66" font-size="5.5" fill="#fff">Jay</text>
+            <text x="24" y="74" font-size="4.5" fill="#6b7280">Working on the chat app! 🚀</text>
+            <rect x="6" y="82" width="78" height="20" rx="5" fill="rgba(255,255,255,.04)"/>
+            <circle cx="15" cy="92" r="6" fill="rgba(157,111,255,.3)"/>
+            <text x="15" y="95" text-anchor="middle" font-size="6" fill="#fff">B</text>
+            <text x="24" y="90" font-size="5.5" fill="#fff">Bob</text>
+            <text x="24" y="98" font-size="4.5" fill="#6b7280">Looks amazing! 🔥</text>
+            <rect x="8" y="110" width="74" height="40" rx="6" fill="rgba(255,255,255,.02)" stroke="rgba(255,255,255,.06)" stroke-width=".5"/>
+            <text x="18" y="124" font-size="5" fill="#6b7280">Realtime via Socket.io</text>
+            <text x="18" y="134" font-size="5" fill="#6b7280">FCM push notifications</text>
+            <text x="18" y="144" font-size="5" fill="#6b7280">Room offline support</text>
+            <rect x="6" y="156" width="60" height="14" rx="4" fill="rgba(255,255,255,.04)"/>
+            <text x="36" y="166" text-anchor="middle" font-size="5" fill="#6b7280">Type a message...</text>
+            <rect x="70" y="156" width="14" height="14" rx="3" fill="rgba(255,123,79,.3)"/>
+            <text x="77" y="166" text-anchor="middle" font-size="7">➤</text>
+          </svg>
+          <div class="project-overlay">
+            <a href="#" class="btn btn-primary" style="font-size:.72rem;padding:8px 18px;"><i class="fa-brands fa-github"></i> App Repo</a>
+            <a href="#" class="btn btn-outline" style="font-size:.72rem;padding:8px 18px;"><i class="fa-brands fa-github"></i> Backend</a>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-title">💬 Jumba — Chat App</div>
+          <p class="project-desc">Realtime chat with Socket.io, Node.js backend, FCM notifications, Ktor API requests, DataStore token handling, and offline support via Room DB. Separate login/register flows.</p>
+          <div class="project-tags">
+            <span class="badge badge-green">Compose</span>
+            <span class="badge badge-cyan">Socket.io</span>
+            <span class="badge badge-purple">Node.js</span>
+            <span class="badge">FCM</span>
+            <span class="badge">Ktor</span>
+            <span class="badge">Room</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- CERTIFICATIONS                                         -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="certifications">
+  <div class="container">
+    <div class="section-label reveal">05 — Achievements</div>
+    <h2 class="section-title reveal">Certs & <span>Milestones</span></h2>
+    <p class="section-sub reveal">Continuous learning and growth in the Android ecosystem.</p>
+
+    <div class="certs-grid">
+      <div class="cert-card glass reveal">
+        <div class="cert-icon">🎓</div>
+        <div class="cert-title">MCA — Master of Computer Applications</div>
+        <div class="cert-org">Pt. Ravishankar Shukla University</div>
+        <div class="cert-desc">Advanced postgraduate program covering software engineering, distributed systems, and AI. Expected 2026.</div>
+      </div>
+      <div class="cert-card glass reveal" style="transition-delay:.1s">
+        <div class="cert-icon">🤖</div>
+        <div class="cert-title">Android Development with Kotlin</div>
+        <div class="cert-org">Self-Taught + Online Courses</div>
+        <div class="cert-desc">Completed multiple advanced courses on Jetpack Compose, MVVM, Coroutines, and modern Android architecture.</div>
+      </div>
+      <div class="cert-card glass reveal" style="transition-delay:.2s">
+        <div class="cert-icon">🛠️</div>
+        <div class="cert-title">BCA — Bachelor of Computer Applications</div>
+        <div class="cert-org">G.N.S.C., Raipur</div>
+        <div class="cert-desc">Core CS fundamentals including OOP, DBMS, OS, and Data Structures. Graduated 2024.</div>
+      </div>
+      <div class="cert-card glass reveal" style="transition-delay:.3s">
+        <div class="cert-icon">🚀</div>
+        <div class="cert-title">Freelance Project Delivery</div>
+        <div class="cert-org">Independent</div>
+        <div class="cert-desc">Successfully delivered scalable React Native + Node.js app to real client. End-to-end development and deployment.</div>
+      </div>
+      <div class="cert-card glass reveal" style="transition-delay:.4s">
+        <div class="cert-icon">🔥</div>
+        <div class="cert-title">Firebase & Cloud Integration</div>
+        <div class="cert-org">Google Firebase</div>
+        <div class="cert-desc">Practical expertise in Authentication, Firestore, Realtime Database, FCM, and Storage across multiple production projects.</div>
+      </div>
+      <div class="cert-card glass reveal" style="transition-delay:.5s">
+        <div class="cert-icon">⚡</div>
+        <div class="cert-title">Open Source Contributor</div>
+        <div class="cert-org">GitHub</div>
+        <div class="cert-desc">Maintaining public Android projects on GitHub with clean code, documentation, and regular commits demonstrating growth.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- CONTACT                                                -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="contact">
+  <div class="orb" style="width:500px;height:500px;background:rgba(0,200,255,.05);top:-50px;right:-150px;"></div>
+  <div class="container">
+    <div class="section-label reveal">06 — Contact</div>
+    <div class="contact-grid">
+      <div class="contact-info reveal-left">
+        <h2 class="contact-info-title">Let's Build <span>Together</span></h2>
+        <p>Have an Android project in mind, a freelance opportunity, or just want to chat about Kotlin and Compose? My inbox is always open.</p>
+        <div class="contact-items">
+          <a href="mailto:Jayprakashdewangan555@gmail.com" class="contact-item glass">
+            <i class="fa-regular fa-envelope"></i>
+            <span>Jayprakashdewangan555@gmail.com</span>
+          </a>
+          <a href="tel:+916264974771" class="contact-item glass">
+            <i class="fa-solid fa-phone"></i>
+            <span>+91 6264 974 771</span>
+          </a>
+          <a href="https://linkedin.com" target="_blank" class="contact-item glass">
+            <i class="fa-brands fa-linkedin-in"></i>
+            <span>linkedin.com/in/jayprakash</span>
+          </a>
+          <a href="https://github.com" target="_blank" class="contact-item glass">
+            <i class="fa-brands fa-github"></i>
+            <span>github.com/jayprakash</span>
+          </a>
+          <a href="https://twitter.com" target="_blank" class="contact-item glass">
+            <i class="fa-brands fa-x-twitter"></i>
+            <span>@jayprakash_dev</span>
+          </a>
+          <div class="contact-item" style="color:var(--muted);">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Raipur, Chhattisgarh, India</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form-wrap reveal-right">
+        <div class="glass" style="padding:36px;border-radius:var(--r-lg);">
+          <form class="contact-form" id="contact-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">NAME</label>
+                <input type="text" class="form-input" placeholder="Your name" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">EMAIL</label>
+                <input type="email" class="form-input" placeholder="your@email.com" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">SUBJECT</label>
+              <input type="text" class="form-input" placeholder="Project idea / Opportunity" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">MESSAGE</label>
+              <textarea class="form-textarea" placeholder="Tell me about your project..."></textarea>
+            </div>
+            <button type="submit" class="form-submit">
+              <i class="fa-solid fa-paper-plane"></i>
+              Send Message
+            </button>
+            <div id="form-success" style="display:none;color:var(--green);font-family:var(--font-mono);font-size:.8rem;margin-top:8px;">
+              ✓ Message sent! I'll reply soon.
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-copy">
+    Designed & built by <span>Jay Prakash</span> · © 2025
+  </div>
+  <div class="footer-socials">
+    <a href="https://github.com" target="_blank" class="social-link"><i class="fa-brands fa-github"></i></a>
+    <a href="https://linkedin.com" target="_blank" class="social-link"><i class="fa-brands fa-linkedin-in"></i></a>
+    <a href="https://twitter.com" target="_blank" class="social-link"><i class="fa-brands fa-x-twitter"></i></a>
+    <a href="mailto:Jayprakashdewangan555@gmail.com" class="social-link"><i class="fa-regular fa-envelope"></i></a>
+  </div>
+</footer>
+
+<!-- Back to top -->
+<button id="back-top" aria-label="Back to top"><i class="fa-solid fa-chevron-up"></i></button>
+
+<script>
+/* ─── LOADER ──────────────────────────────────────────────── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 1500);
+});
+
+/* ─── CURSOR ──────────────────────────────────────────────── */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a,button,.skill-card,.project-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { ring.style.width = '56px'; ring.style.height = '56px'; ring.style.borderColor = 'rgba(0,229,160,.8)'; });
+  el.addEventListener('mouseleave', () => { ring.style.width = '36px'; ring.style.height = '36px'; ring.style.borderColor = 'rgba(0,229,160,.5)'; });
+});
+
+/* ─── SCROLL PROGRESS ─────────────────────────────────────── */
+const pbar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const p = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  pbar.style.width = p + '%';
+});
+
+/* ─── BACK TO TOP ─────────────────────────────────────────── */
+const btt = document.getElementById('back-top');
+window.addEventListener('scroll', () => {
+  btt.classList.toggle('visible', window.scrollY > 400);
+});
+btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+/* ─── HAMBURGER ───────────────────────────────────────────── */
+document.getElementById('hamburger').addEventListener('click', function() {
+  document.getElementById('nav-links').classList.toggle('open');
+  this.classList.toggle('active');
+});
+document.querySelectorAll('#nav-links a').forEach(a => {
+  a.addEventListener('click', () => document.getElementById('nav-links').classList.remove('open'));
+});
+
+/* ─── REVEAL ON SCROLL ────────────────────────────────────── */
+const revEls = document.querySelectorAll('.reveal,.reveal-left,.reveal-right');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.12 });
+revEls.forEach(el => obs.observe(el));
+
+/* ─── SKILL BARS ──────────────────────────────────────────── */
+const barObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const fill = e.target;
+      const lvl = fill.dataset.level;
+      setTimeout(() => { fill.style.width = lvl + '%'; }, 200);
+      barObs.unobserve(fill);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.skill-bar-fill').forEach(b => barObs.observe(b));
+
+/* ─── COUNTER ANIMATION ───────────────────────────────────── */
+const countObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const el = e.target;
+      const target = parseInt(el.dataset.target);
+      let start = 0;
+      const step = () => {
+        start++;
+        el.textContent = start + '+';
+        if (start < target) requestAnimationFrame(step);
+        else el.textContent = target + '+';
+      };
+      requestAnimationFrame(step);
+      countObs.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.stat-num[data-target]').forEach(el => countObs.observe(el));
+
+/* ─── TYPED EFFECT ────────────────────────────────────────── */
+const phrases = ['Android Developer', 'Kotlin Enthusiast', 'Jetpack Compose Dev', 'Mobile Craftsman', 'Open Source Builder'];
+let pi = 0, ci = 0, del = false;
+const typed = document.getElementById('typed-text');
+function typeLoop() {
+  const cur = phrases[pi];
+  if (!del) {
+    typed.textContent = cur.slice(0, ++ci);
+    if (ci === cur.length) { del = true; setTimeout(typeLoop, 1800); return; }
+  } else {
+    typed.textContent = cur.slice(0, --ci);
+    if (ci === 0) { del = false; pi = (pi + 1) % phrases.length; }
+  }
+  setTimeout(typeLoop, del ? 55 : 90);
+}
+setTimeout(typeLoop, 2000);
+
+/* ─── PARTICLES ───────────────────────────────────────────── */
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 1.5 + 0.3;
+    this.vx = (Math.random() - .5) * 0.3;
+    this.vy = (Math.random() - .5) * 0.3;
+    this.alpha = Math.random() * 0.4 + 0.05;
+    const colors = ['rgba(0,229,160,', 'rgba(0,200,255,', 'rgba(157,111,255,'];
+    this.color = colors[Math.floor(Math.random() * colors.length)];
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = this.color + this.alpha + ')';
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 100; i++) particles.push(new Particle());
+
+// Draw connections
+function drawLines() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0,229,160,${0.03 * (1 - dist/120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawLines();
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+/* ─── CONTACT FORM ────────────────────────────────────────── */
+document.getElementById('contact-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const btn = this.querySelector('.form-submit');
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+  btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('form-success').style.display = 'block';
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> Sent!';
+    btn.style.background = 'rgba(0,229,160,.3)';
+  }, 1200);
+});
+
+/* ─── SMOOTH ANCHOR SCROLL ────────────────────────────────── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+});
+</script>
+</body>
+</html>
